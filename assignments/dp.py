@@ -47,6 +47,18 @@ def value_prediction(
     Q = np.zeros((states, actions))
     """The Q(s, a) function to estimate"""
 
+    while True:
+        delta = 0
+        for s in range(states):
+            v = V[s]
+            for a in range(actions):
+                Q[s, a] = sum(prob * (reward + gamma * V[next_s])
+                              for prob, next_s, reward, _ in P[s][a])
+            V[s] = sum(pi.action_prob(s, a) * Q[s, a] for a in range(actions))
+            delta = max(delta, abs(v - V[s]))
+        if delta < theta:
+            break
+
     return V, Q
 
 def value_iteration(env: gym.Env, initV: np.ndarray, theta: float, gamma: float) -> Tuple[np.array, Policy]:
@@ -82,4 +94,16 @@ def value_iteration(env: gym.Env, initV: np.ndarray, theta: float, gamma: float)
     P: np.ndarray = env.P
     """Transition Dynamics;  env.P[state][action] returns a list of tuples [(prob, next_state, reward, done)]"""
 
-    return V, Policy_DeterministicGreedy(Q)
+    while True:
+        delta = 0
+        for s in range(nS):
+            v = V[s]
+            for a in range(nA):
+                Q[s, a] = sum(prob * (reward + gamma * V[next_s])
+                              for prob, next_s, reward, _ in P[s][a])
+            V[s] = np.max(Q[s])
+            delta = max(delta, abs(v - V[s]))
+        if delta < theta:
+            break
+
+    return V, pi

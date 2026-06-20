@@ -22,8 +22,7 @@ class Policy_DeterministicGreedy(Policy):
             - int: index of the action to take
         """
 
-        ### TODO: Implement the action method ###
-        raise NotImplementedError
+        return int(np.argmax(self.Q[state]))
 
 
     @override
@@ -41,5 +40,4 @@ class Policy_DeterministicGreedy(Policy):
             - float: the probability of taking the action in the given state
         """
 
-        ### TODO: Implement the action_prob method ###
-        raise NotImplementedError
+        return 1.0 if action == self.action(state) else 0.0
